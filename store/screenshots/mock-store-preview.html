@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Dooray Chat Export — Store Screenshot Mock</title>
+<style>
+  :root {
+    --bg: #f3f5f8;
+    --panel: #ffffff;
+    --line: #e3e7ee;
+    --text: #222831;
+    --muted: #758095;
+    --accent: #1f6feb;
+    --bubble: #d6deff;
+    --sidebar: #f7f8fb;
+    --active: #eceff4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    color: var(--text);
+    background: #9aa3b2;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .frame {
+    width: 1280px;
+    height: 800px;
+    background: var(--bg);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0,0,0,.28);
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    position: relative;
+  }
+
+  /* sidebar */
+  .sidebar {
+    background: var(--sidebar);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+  }
+  .user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 14px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center;
+    color: #fff; font-weight: 700; font-size: 13px;
+    flex: 0 0 auto;
+  }
+  .avatar.sm { width: 32px; height: 32px; font-size: 12px; }
+  .user .name { font-weight: 700; font-size: 14px; }
+  .user .org { color: var(--muted); font-size: 12px; }
+  .nav {
+    display: flex; gap: 6px; padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .nav i {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: #e8ecf3; display: grid; place-items: center;
+    color: #5b667a; font-style: normal; font-size: 14px;
+  }
+  .nav i.on { background: #dbe7ff; color: var(--accent); }
+  .search {
+    margin: 10px 12px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: #9aa3b2;
+    font-size: 13px;
+  }
+  .rooms { overflow: auto; flex: 1; padding-bottom: 48px; }
+  .room {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; font-size: 13px;
+  }
+  .room.active { background: var(--active); }
+  .room .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge {
+    margin-left: auto; background: #ff5a5a; color: #fff;
+    border-radius: 10px; font-size: 11px; padding: 1px 7px;
+  }
+  .unread {
+    position: absolute; left: 12px; bottom: 12px; width: 256px;
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; font-size: 12px; color: var(--muted);
+    box-shadow: 0 6px 18px rgba(0,0,0,.08);
+  }
+
+  /* main */
+  .main { display: flex; flex-direction: column; min-width: 0; background: #fff; }
+  .header {
+    height: 56px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px;
+  }
+  .header h1 { margin: 0; font-size: 16px; }
+  .header p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .header .icons { display: flex; gap: 8px; color: #6b778c; font-size: 14px; }
+  .chat {
+    flex: 1; overflow: hidden; padding: 16px 20px 8px;
+    background: linear-gradient(#fff, #fafbfd);
+  }
+  .day {
+    text-align: center; color: var(--muted); font-size: 12px;
+    margin: 8px 0 16px;
+  }
+  .day span {
+    background: rgba(255,255,255,.9); border: 1px solid var(--line);
+    border-radius: 12px; padding: 4px 10px;
+  }
+  .msg { display: flex; gap: 10px; margin-bottom: 14px; max-width: 720px; }
+  .msg .body { min-width: 0; }
+  .msg .who { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .bubble {
+    display: inline-block; max-width: 520px;
+    background: #f1f3f7; border-radius: 10px;
+    padding: 9px 12px; font-size: 13px; line-height: 1.45;
+  }
+  .msg.me .bubble { background: var(--bubble); }
+  .meta { display: inline-block; margin-left: 8px; color: var(--muted); font-size: 11px; vertical-align: bottom; }
+  .composer {
+    border-top: 1px solid var(--line); padding: 12px 16px 14px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .composer .box {
+    flex: 1; border: 1px solid var(--line); border-radius: 10px;
+    min-height: 52px; padding: 12px 14px; color: #9aa3b2; font-size: 13px;
+  }
+
+  /* FAB + panel */
+  #fab {
+    position: absolute; right: 22px; bottom: 22px;
+    width: 52px; height: 52px; border-radius: 50%;
+    border: 0; background: var(--accent); color: #fff;
+    font-size: 22px; font-weight: 700;
+    box-shadow: 0 4px 14px rgba(31,111,235,.45);
+    z-index: 5;
+  }
+  #panel {
+    position: absolute; right: 22px; bottom: 86px; width: 340px;
+    max-height: 680px; overflow: auto;
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.18); padding: 12px;
+    z-index: 6; font-size: 12px;
+  }
+  #panel .title {
+    font-weight: 700; font-size: 14px; margin-bottom: 10px;
+    display: flex; justify-content: space-between;
+  }
+  #panel .title button { border: 0; background: transparent; font-size: 18px; cursor: default; }
+  #panel label.block { display: block; color: var(--muted); margin: 8px 0 4px; font-size: 11px; }
+  #panel input[type=text], #panel input[type=date] {
+    width: 100%; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px;
+  }
+  #panel .checks, #panel .radios { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 4px 0 8px; }
+  #panel .checks label, #panel .radios label { display: flex; gap: 5px; align-items: center; }
+  #panel .hint { color: #999; font-size: 11px; line-height: 1.35; margin: 2px 0 8px; }
+  #panel .boxish { background: #f6f8fa; border-radius: 8px; padding: 8px; margin-top: 6px; }
+  #panel input[type=range] { width: 100%; }
+  #panel .primary {
+    width: 100%; margin-top: 10px; padding: 9px 0; border: 0; border-radius: 6px;
+    background: var(--accent); color: #fff; font-weight: 700;
+  }
+  #panel pre {
+    margin: 8px 0 0; background: #f6f8fa; border-radius: 6px;
+    padding: 8px; white-space: pre-wrap; word-break: break-all; font-size: 11px;
+  }
+  .note {
+    position: fixed; left: 16px; bottom: 12px; color: #fff; font-size: 12px;
+    opacity: .7;
+  }
+</style>
+</head>
+<body>
+<div class="frame" id="shot">
+  <aside class="sidebar">
+    <div class="user">
+      <div class="avatar" style="background:#6a7b95">김모</div>
+      <div>
+        <div class="name">김모범</div>
+        <div class="org">샘플 조직</div>
+      </div>
+    </div>
+    <div class="nav">
+      <i>조직</i><i>★</i><i class="on">💬</i>
+    </div>
+    <div class="search">대화방 검색 (Ctrl + K)</div>
+    <div class="rooms">
+      <div class="room"><div class="avatar sm" style="background:#8a94a6">🧵</div><div class="label">글타래(스레드)</div></div>
+      <div class="room"><div class="avatar sm" style="background:#6a7b95">김모</div><div class="label">김모범 <span style="color:#1f6feb;font-size:10px;margin-left:4px">나</span></div></div>
+      <div class="room"><div class="avatar sm" style="background:#5b8def">공</div><div class="label">본부 전체 공지용</div></div>
+      <div class="room"><div class="avatar sm" style="background:#7a8aa3">이샘</div><div class="label">이샘플</div></div>
+      <div class="room active"><div class="avatar sm" style="background:#4d7cff">프</div><div class="label">프로젝트 샘플방</div></div>
+      <div class="room"><div class="avatar sm" style="background:#9aa3b2">박팀</div><div class="label">박팀원</div></div>
+      <div class="room"><div class="avatar sm" style="background:#7485a1">최대</div><div class="label">최대리</div></div>
+      <div class="room"><div class="avatar sm" style="background:#5c6f8c">지</div><div class="label">지원팀-업무공유</div></div>
+      <div class="room"><div class="avatar sm" style="background:#8090aa">정사</div><div class="label">정사원</div></div>
+      <div class="room"><div class="avatar sm" style="background:#5c6f8c">부</div><div class="label">부서 전체</div></div>
+      <div class="room"><div class="avatar sm" style="background:#8b97ab">한연</div><div class="label">한연구원 <span class="badge">1</span></div></div>
+      <div class="room"><div class="avatar sm" style="background:#6e7f99">윤대</div><div class="label">윤대리</div></div>
+    </div>
+    <div class="unread">읽지 않은 메시지가 있습니다.</div>
+  </aside>
+
+  <section class="main">
+    <div class="header">
+      <div>
+        <h1>프로젝트 샘플방</h1>
+        <p>스토어 스크린샷용 데모 채팅방입니다</p>
+      </div>
+      <div class="icons">★ 🔔 ↗ 📢 ⚙</div>
+    </div>
+
+    <div class="chat">
+      <div class="day"><span>2026.07.10 금요일</span></div>
+
+      <div class="msg">
+        <div class="avatar sm" style="background:#6e8cff">이샘</div>
+        <div class="body">
+          <div class="who">이샘플</div>
+          <div class="bubble">내보내기 기능 테스트 메시지입니다.</div>
+          <span class="meta">오후 3:26</span>
+        </div>
+      </div>
+
+      <div class="msg">
+        <div class="avatar sm" style="background:#6e8cff">이샘</div>
+        <div class="body">
+          <div class="who">이샘플</div>
+          <div class="bubble">HTML / PNG / PDF로 저장할 수 있어요.</div>
+          <span class="meta">오후 3:27</span>
+        </div>
+      </div>
+
+      <div class="msg">
+        <div class="avatar sm" style="background:#7a90aa">박팀</div>
+        <div class="body">
+          <div class="who">박팀원</div>
+          <div class="bubble">특정 일자까지 범위를 지정해서 가져올 수 있네요.</div>
+          <span class="meta">오후 3:43</span>
+        </div>
+      </div>
+
+      <div class="msg">
+        <div class="avatar sm" style="background:#8090aa">최대</div>
+        <div class="body">
+          <div class="who">최대리</div>
+          <div class="bubble">워터마크랑 하단 정보 바도 옵션으로 넣을 수 있군요.</div>
+          <span class="meta">오후 3:44</span>
+        </div>
+      </div>
+
+      <div class="msg me">
+        <div class="avatar sm" style="background:#6a7b95">김모</div>
+        <div class="body">
+          <div class="who">김모범</div>
+          <div class="bubble">@이샘플 데모용 안내입니다. 실제 대화가 아닙니다.</div>
+          <span class="meta">오후 4:12</span>
+        </div>
+      </div>
+
+      <div class="msg">
+        <div class="avatar sm" style="background:#8090aa">최대</div>
+        <div class="body">
+          <div class="who">최대리</div>
+          <div class="bubble">스크린샷 미리보기용 샘플 메시지입니다.</div>
+          <span class="meta">오후 4:19</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="avatar sm" style="background:#6a7b95">김모</div>
+      <div class="box">프로젝트 샘플방 (Enter로 전송 / Shift + Enter로 개행)</div>
+    </div>
+  </section>
+
+  <button id="fab" type="button" title="Dooray Export">⬇</button>
+  <div id="panel">
+    <div class="title">Dooray Chat Export <button type="button" aria-label="닫기">×</button></div>
+    <label class="block">Channel ID <span style="color:#999">(자동갱신)</span></label>
+    <input type="text" value="1000000000000000001" readonly/>
+
+    <label class="block">저장 형식</label>
+    <div class="checks">
+      <label><input type="checkbox"/> MD</label>
+      <label><input type="checkbox" checked/> HTML</label>
+      <label><input type="checkbox" checked/> PNG</label>
+      <label><input type="checkbox"/> PDF</label>
+      <label><input type="checkbox"/> JSON</label>
+    </div>
+
+    <label class="block">로딩 범위 (HTML/PNG/PDF)</label>
+    <div class="radios">
+      <label><input type="radio" name="m"/> 지금 로딩된 것만</label>
+      <label><input type="radio" name="m" checked/> 특정 일자까지</label>
+      <label><input type="radio" name="m"/> 과거 전부</label>
+    </div>
+    <label class="block">기준일 (이 날짜~오늘)</label>
+    <input type="date" value="2026-06-12"/>
+
+    <div class="boxish">
+      <label class="block" style="margin-top:0">이미지 포함</label>
+      <label><input type="checkbox"/> HTML 파일에 이미지 포함</label>
+      <div class="hint">기본: 서버 이미지 URL 링크 · 체크 시 HTML에 이미지 파일 포함</div>
+
+      <label class="block">증거용 옵션 (PNG/PDF)</label>
+      <label><input type="checkbox" checked/> 워터마크</label>
+      <label><input type="checkbox" checked/> 하단 정보 바</label>
+      <label><input type="checkbox" checked/> PDF 읽기 제한</label>
+      <label><input type="checkbox" checked/> 해시 표시</label>
+      <div class="hint">PDF 읽기 제한은 일반 PDF 뷰어에서 편집·복사·인쇄·페이지 추출을 억제합니다. 모든 도구에서 강제되는 완전한 보안은 아닙니다.</div>
+
+      <label class="block">캡처 가로폭 560px</label>
+      <input type="range" min="560" max="900" value="560"/>
+      <label class="block">PNG 품질 100% <span style="color:#999">(무손실)</span></label>
+      <input type="range" min="50" max="100" value="100"/>
+      <label><input type="checkbox" checked/> FAB 버튼 표시</label>
+      <label><input type="checkbox" checked/> 디버그 로그</label>
+    </div>
+
+    <button class="primary" type="button">내보내기</button>
+    <pre>감지됨: 1000000000000000001</pre>
+  </div>
+</div>
+<div class="note">스토어 스크린샷용 목업 · 실명/실대화 없음 · 1280×800</div>
+</body>
+</html>

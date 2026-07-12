@@ -1,0 +1,38 @@
+=== Chrome Web Store — 권한 정당화 (심사용 메모) ===
+
+[Single purpose 설명]
+Dooray 메신저 채팅방 대화를 사용자 기기에서 HTML/PNG/Markdown/JSON 파일로보내는 단일 목적 확장입니다.
+
+---
+
+activeTab
+- 현재 열려 있는 Dooray 메신저 탭에서만보내기를 실행합니다.
+- 사용자가 확장 아이콘 또는 FAB를 클릭했을 때만 동작합니다.
+
+storage
+- FAB(플로팅보내기 버튼) 표시/숨김 설정(showFab)을 로컬에 저장합니다.
+- 채팅 데이터나 인증 정보는 저장하지 않습니다.
+
+host_permissions: https://*.gov-dooray.com/*, https://*.dooray.com/*
+- Dooray 메신저 페이지에 content script를 주입하여 DOM 기반 HTML/PNG보내기를 수행합니다.
+- page-hook.js가 MAIN world에서 Dooray 내부 API 응답을 가로채 Markdown/JSON보내기에 사용합니다.
+- 해당 도메인 외 사이트에는 접근하지 않습니다.
+
+---
+
+[원격 코드]
+사용 안 함. 모든 JS는 확장 패키지에 포함된 정적 파일입니다.
+
+[데이터 사용 선언 — Developer Dashboard 체크리스트]
+☑ 개인 식별 정보 수집 안 함
+☑ 건강 정보 수집 안 함
+☑ 금융/결제 정보 수집 안 함
+☑ 인증 정보 수집·저장 안 함 (Dooray 세션은 Dooray 사이트 쿠키, 확장이 별도 보관하지 않음)
+☑ 개인 커뮤니케이션: 사용자가 명시적으로보내기 실행 시 해당 탭의 채팅 내용을 로컬 파일로 저장. 외부 전송 없음.
+☑ 위치 정보 수집 안 함
+☑ 웹 기록 수집 안 함
+☑ 사용자 활동 수집 안 함 (분석/추적 SDK 없음)
+
+[배포 가시성 권장]
+- 조직 내부용이면: Unlisted (링크 있는 사람만 설치)
+- 공개 배포: Public (심사 통과 후)

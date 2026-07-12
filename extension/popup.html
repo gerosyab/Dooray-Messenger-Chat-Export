@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>Dooray Export</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="title">Dooray Chat Export</div>
+  <label class="label">Channel ID <span class="hint">(방 전환 시 자동갱신)</span></label>
+  <input id="channel" type="text" placeholder="메신저/팝업 탭에서 채팅방 열기" />
+
+  <div class="section">
+    <div class="label">저장 형식</div>
+    <div class="checks">
+      <label><input type="checkbox" id="opt-md" /> MD (API)</label>
+      <label><input type="checkbox" id="opt-html" checked /> HTML (실화면)</label>
+      <label><input type="checkbox" id="opt-img" checked /> PNG (실화면)</label>
+      <label><input type="checkbox" id="opt-pdf" /> PDF (이미지 기반)</label>
+      <label><input type="checkbox" id="opt-json" /> JSON (API)</label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">로딩 범위 (HTML/이미지/PDF)</div>
+    <label class="radio"><input type="radio" name="loadMode" value="loaded" /> 지금 로딩된 것만</label>
+    <label class="radio"><input type="radio" name="loadMode" value="date" checked /> 특정 일자까지</label>
+    <label class="radio"><input type="radio" name="loadMode" value="all" /> 과거 전부</label>
+    <label class="label" style="margin-top:8px">기준일 (이 날짜~오늘)</label>
+    <input id="untilDate" type="date" />
+  </div>
+
+  <div class="capture-opts">
+    <label class="label">이미지 포함</label>
+    <label class="debug-row"><input type="checkbox" id="opt-embed-img" /> HTML 파일에 이미지 포함</label>
+    <div class="hint" style="margin:2px 0 8px;line-height:1.35">기본: 서버 이미지 URL 링크 · 체크 시 HTML에 이미지 파일 포함</div>
+
+    <label class="label">저장 옵션 (PNG/PDF)</label>
+    <label class="debug-row"><input type="checkbox" id="opt-watermark" checked /> 워터마크</label>
+    <label class="debug-row"><input type="checkbox" id="opt-infobar" checked /> 하단 정보 바</label>
+    <label class="debug-row"><input type="checkbox" id="opt-pdf-restrict" checked /> PDF 읽기 제한</label>
+    <label class="debug-row"><input type="checkbox" id="opt-hash" checked /> 해시 표시</label>
+    <div class="hint" style="margin:4px 0 8px;line-height:1.4">
+      PDF 읽기 제한은 일반 PDF 뷰어에서 편집·복사·인쇄·페이지 추출을 제한하는 것으로, 완전한 보안 기능은 아닙니다.
+    </div>
+
+    <label class="label">캡처 가로폭 <span id="width-val">560</span>px <span class="hint">(이미지만)</span></label>
+    <input id="width" type="range" min="560" max="900" step="10" value="560" />
+    <label class="label">PNG 품질 <span id="quality-val">100</span>% <span class="hint">(무손실)</span></label>
+    <input id="quality" type="range" min="50" max="100" step="5" value="100" />
+    <label class="debug-row"><input type="checkbox" id="opt-fab" checked /> FAB 버튼 표시</label>
+    <label class="debug-row"><input type="checkbox" id="opt-debug" checked /> 디버그 로그 (콘솔)</label>
+  </div>
+
+  <button id="export" class="primary">내보내기</button>
+  <pre id="status">메신저 탭 연결 중…</pre>
+  <script src="popup.js"></script>
+</body>
+</html>

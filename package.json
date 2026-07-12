@@ -1,0 +1,18 @@
+{
+  "name": "dooray-export",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dooray messenger channel history exporter (MD + PNG)",
+  "scripts": {
+    "auth": "node save-auth.js",
+    "export": "node export-channel.js",
+    "pack": "powershell -ExecutionPolicy Bypass -File scripts/pack-extension.ps1"
+  },
+  "dependencies": {
+    "playwright": "^1.58.2"
+  },
+  "devDependencies": {
+    "@pdfsmaller/pdf-encrypt": "^1.0.2",
+    "pdf-lib": "^1.17.1"
+  }
+}

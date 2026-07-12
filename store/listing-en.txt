@@ -1,0 +1,39 @@
+=== Chrome Web Store Listing (English) ===
+
+[Extension name] (max 45 chars)
+Dooray Chat Export
+
+[Short description] (max 132 chars)
+Export Dooray messenger chats to HTML, PNG, Markdown, or JSON. For legal records and archival use.
+
+[Detailed description]
+Export chat conversations from Dooray messenger (gov-dooray.com and dooray.com) directly from your browser.
+
+Features:
+• HTML — Preserves the actual Dooray UI layout and styles for offline viewing
+• PNG — Full-page high-resolution screenshot of the chat
+• Markdown / JSON — Structured data via Dooray API (optional)
+
+Loading scope:
+• Currently loaded messages only
+• Scroll up to a specific date (default: 30 days ago)
+• Full channel history
+
+How to use:
+1. Open a chat room in Dooray messenger.
+2. Click the extension icon or the FAB (⬇) button at bottom-right.
+3. Choose format and scope, then export.
+4. Files are saved to your Downloads folder.
+
+Data handling:
+• All processing happens locally on your device.
+• No chat data is sent to external servers.
+• Works only in your already-logged-in Dooray browser tab.
+
+Note: This is an unofficial tool, not affiliated with Dooray/NHN.
+
+[Category]
+Productivity
+
+[Language]
+Korean

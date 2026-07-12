@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build / pack output
+dist/
+*.zip
+
+# Playwright auth session (cookies — never commit)
+storage/
+auth.json
+**/auth.json
+
+# CLI export dumps (chat content)
+out/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Logs / OS
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~

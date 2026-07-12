@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Dooray Chat Export",
+  "version": "0.5",
+  "description": "Dooray 메신저 채팅을 HTML/PNG/PDF/MD로 저장 (증거용 워터마크 지원)",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": [
+    "https://*.gov-dooray.com/*",
+    "https://*.dooray.com/*"
+  ],
+  "action": {
+    "default_title": "Dooray Chat Export",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.gov-dooray.com/messenger*",
+        "https://*.dooray.com/messenger*"
+      ],
+      "js": [
+        "html2canvas.min.js",
+        "pdf-lib.min.js",
+        "pdf-encrypt.bundle.js",
+        "capture-seal.js",
+        "pdf-export.js",
+        "content.js"
+      ],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.gov-dooray.com/messenger*",
+        "https://*.dooray.com/messenger*"
+      ],
+      "js": ["page-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ]
+}
